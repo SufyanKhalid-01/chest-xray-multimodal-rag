@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --ink: #0E2233;
+  --muted: #4A5B69;
+  --accent: #0B7A75;
+  --border: #D9E0E6;
+  --bg: #F4F6F8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'IBM Plex Sans', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+    /* You can add global styles to this file, and also import other style files */

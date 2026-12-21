@@ -1,0 +1,45 @@
+<div class="page">
+  <section class="brand-panel">
+    <div class="logo">ChestX <span>RAG</span></div>
+
+    <div class="hero">
+      <span class="pill">AI-assisted radiology</span>
+      <h1>Faster, explainable chest X-ray reports</h1>
+      <p>
+        Upload a chest X-ray and get predictions for Cardiomegaly, Pleural Effusion
+        and Atelectasis, with evidence you can check.
+      </p>
+      <ul class="tags">
+        <li>Grad-CAM heat maps</li>
+        <li>Similar case retrieval</li>
+        <li>Draft report</li>
+      </ul>
+      <div class="note">Research prototype, not a clinical diagnostic tool.</div>
+    </div>
+  </section>
+
+  <section class="form-panel">
+    <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <h2>Log in</h2>
+      <p class="hint">Use the account given to you by the administrator.</p>
+
+      <label for="username">Username</label>
+      <input id="username" type="text" formControlName="username" autocomplete="username" />
+      @if (form.controls.username.touched && form.controls.username.invalid) {
+        <span class="field-error">Username is required.</span>
+      }
+
+      <label for="password">Password</label>
+      <input id="password" type="password" formControlName="password" autocomplete="current-password" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="field-error">Password is required.</span>
+      }
+
+      <div class="error" role="alert" aria-live="polite">{{ error() }}</div>
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Logging in...' : 'Log in' }}
+      </button>
+    </form>
+  </section>
+</div>

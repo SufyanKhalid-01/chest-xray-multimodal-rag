@@ -1,0 +1,127 @@
+
+<div class="layout">
+  <aside class="card side">
+    <h2>Uploaded X-ray</h2>
+    <img class="xray" [src]="result().imageUrl" alt="Uploaded chest X-ray" />
+
+    <h2>Predicted conditions</h2>
+
+    @if (result().noTargetAbnormality) {
+      <p class="no-abn">No target abnormality detected above the 50% threshold.</p>
+    }
+
+    @for (p of result().predictions; track p.condition; let i = $index) {
+      <button
+        type="button"
+        class="pred"
+        [class.sel]="selected() === i"
+        (click)="selected.set(i)"
+      >
+        <span class="pred-head">
+          <span>{{ p.condition }}</span>
+          <strong>{{ pct(p.probability) }}%</strong>
+        </span>
+
+        <span class="track">
+          <span class="fill" [style.width.%]="pct(p.probability)"></span>
+        </span>
+
+        @if (p.uncertainty !== undefined) {
+          <span class="unc">
+            Uncertainty: {{ p.uncertainty.toFixed(2) }}
+          </span>
+        }
+      </button>
+    }
+  </aside>
+
+  <section class="card panel">
+    <div class="tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'gradcam'"
+        [class.on]="tab() === 'gradcam'"
+        (click)="tab.set('gradcam')"
+      >
+        Grad-CAM
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'similar'"
+        [class.on]="tab() === 'similar'"
+        (click)="tab.set('similar')"
+      >
+        Segmentation
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'report'"
+        [class.on]="tab() === 'report'"
+        (click)="tab.set('report')"
+      >
+        Report
+      </button>
+    </div>
+
+    <div class="body">
+      @switch (tab()) {
+        @case ('gradcam') {
+          <p class="desc">
+            Grad-CAM highlights the regions that influenced the model's
+            prediction for its highest-probability condition:
+            {{ result().predictions[selected()].condition }}.
+          </p>
+
+          <div class="pair">
+            <figure>
+              <img [src]="result().imageUrl" alt="Original chest X-ray" />
+              <figcaption>Original X-ray</figcaption>
+            </figure>
+
+            <figure>
+              @if (result().gradcamUrl) {
+                <img [src]="result().gradcamUrl" alt="Grad-CAM heat map" />
+              }
+              <figcaption>
+                Grad-CAM: {{ result().predictions[selected()].condition }}
+              </figcaption>
+            </figure>
+          </div>
+
+          <p class="desc">
+            Note: Grad-CAM is generated for the highest-probability
+            condition, not necessarily the condition currently selected.
+          </p>
+        }
+
+        @case ('similar') {
+          <p class="desc">Lung segmentation results.</p>
+
+          <div class="pair">
+            <figure>
+              <img [src]="result().maskUrl" alt="Lung segmentation mask" />
+              <figcaption>Lung Segmentation Mask</figcaption>
+            </figure>
+
+            <figure>
+              <img [src]="result().lungOnlyUrl" alt="Lung-only X-ray" />
+              <figcaption>Lung-only X-ray</figcaption>
+            </figure>
+          </div>
+        }
+
+        @case ('report') {
+          <div class="badge">
+            AI-generated report is not yet available.
+            Report generation will be integrated in a later stage.
+          </div>
+        }
+      }
+    </div>
+  </section>
+</div>

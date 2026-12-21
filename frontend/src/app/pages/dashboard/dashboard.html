@@ -1,0 +1,280 @@
+
+<app-navbar />
+
+<main class="dashboard">
+
+  <!-- Welcome header -->
+  <section class="welcome">
+    <div class="welcome-content">
+      <div class="eyebrow">
+        <span class="status-dot"></span>
+        CHEST X-RAY INTELLIGENCE
+      </div>
+
+      <h1>Welcome Back</h1>
+      <p>
+        Your radiology workspace. Review previous examinations
+        or begin a new chest X-ray analysis.
+      </p>
+    </div>
+
+    <div class="welcome-mark">
+      <span>AI</span>
+      <small>RADIOLOGY<br />ASSISTANT</small>
+    </div>
+  </section>
+
+  <!-- Loading and error -->
+  @if (loading()) {
+    <div class="glass-panel state-panel">
+      <span class="loading-dot"></span>
+      Loading your dashboard...
+    </div>
+  } @else if (error()) {
+    <div class="glass-panel state-panel error-panel">
+      <p>{{ error() }}</p>
+      <button class="primary-btn" (click)="loadDashboard()">
+        Try again
+      </button>
+    </div>
+  } @else {
+
+    <!-- Statistics -->
+    @if (stats(); as s) {
+      <section class="stats-grid">
+
+        <div class="glass-panel stat-card">
+          <div class="stat-top">
+            <span class="stat-icon blue">
+              <svg viewBox="0 0 24 24">
+                <rect x="4" y="4" width="16" height="16" rx="3"/>
+                <path d="M8 9h8M8 13h5M8 17h3"/>
+              </svg>
+            </span>
+            <span class="stat-caption">ALL TIME</span>
+          </div>
+          <div class="stat-number">{{ s.totalCases }}</div>
+          <div class="stat-title">Total examinations</div>
+        </div>
+
+        <div class="glass-panel stat-card">
+          <div class="stat-top">
+            <span class="stat-icon teal">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M16 3v4M8 3v4M3 10h18M8 14h3"/>
+              </svg>
+            </span>
+            <span class="stat-caption">LAST 7 DAYS</span>
+          </div>
+          <div class="stat-number">{{ s.casesThisWeek }}</div>
+          <div class="stat-title">Examinations this week</div>
+        </div>
+
+        <div class="glass-panel stat-card">
+          <div class="stat-top">
+            <span class="stat-icon purple">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </span>
+            <span class="stat-caption">MOST FREQUENT</span>
+          </div>
+          <div class="stat-number condition-number">
+            {{ s.mostCommonCondition ?? '—' }}
+          </div>
+          <div class="stat-title">Most common condition</div>
+        </div>
+
+        <div class="glass-panel stat-card">
+          <div class="stat-top">
+            <span class="stat-icon green">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 3 3 5-6"/>
+              </svg>
+            </span>
+            <span class="stat-caption">NORMAL FINDINGS</span>
+          </div>
+          <div class="stat-number">{{ s.noAbnormality }}</div>
+          <div class="stat-title">No abnormality detected</div>
+        </div>
+
+      </section>
+    }
+
+    <!-- Quick actions -->
+    <section class="section-block">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">WORKSPACE</span>
+          <h2>Quick access</h2>
+        </div>
+      </div>
+
+      <div class="actions-grid">
+
+        <a class="glass-panel action-card analysis-action"
+           routerLink="/analysis">
+          <div class="action-icon teal">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 5v14M5 12h14"/>
+              <circle cx="12" cy="12" r="9"/>
+            </svg>
+          </div>
+
+          <div class="action-copy">
+            <h3>New X-ray analysis</h3>
+            <p>
+              Upload a chest X-ray to generate AI predictions,
+              visual explanations and a draft radiology report.
+            </p>
+            <span class="action-link">
+              Start analysis <span>→</span>
+            </span>
+          </div>
+          <span class="action-watermark">01</span>
+        </a>
+
+        <a class="glass-panel action-card cases-action"
+           routerLink="/cases">
+          <div class="action-icon blue">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 5h16v15H4z"/>
+              <path d="M8 9h8M8 13h8M8 17h5"/>
+            </svg>
+          </div>
+
+          <div class="action-copy">
+            <h3>Previous examinations</h3>
+            <p>
+              Search saved cases and review previous X-rays,
+              predictions and generated reports.
+            </p>
+            <span class="action-link blue-link">
+              Browse cases <span>→</span>
+            </span>
+          </div>
+          <span class="action-watermark">02</span>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- Dashboard analytics -->
+    <section class="analytics-grid">
+
+      <div class="glass-panel analytics-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="section-kicker">CASE HISTORY</span>
+            <h2>Recent examinations</h2>
+          </div>
+          <a routerLink="/cases" class="view-all">View all →</a>
+        </div>
+
+        @if (recent().length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">⌕</div>
+            <strong>No examinations yet</strong>
+            <p>Your recent X-ray examinations will appear here.</p>
+          </div>
+        } @else {
+          <div class="case-list">
+            @for (c of recent(); track c.reportId) {
+              <div class="case-row">
+                <div class="case-symbol">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="4" y="3" width="16" height="18" rx="2"/>
+                    <path d="M8 8h8M8 12h8M8 16h5"/>
+                  </svg>
+                </div>
+
+                <div class="case-details">
+                  <strong>{{ c.reportId }}</strong>
+                  <span>{{ c.date }}</span>
+                </div>
+
+                <div class="case-conditions">
+                  @if (c.conditions.length === 0) {
+                    <span class="normal-chip">No abnormality</span>
+                  } @else {
+                    @for (cond of c.conditions; track cond) {
+                      <span class="condition-chip">{{ cond }}</span>
+                    }
+                  }
+                </div>
+
+                <a class="open-link"
+                   routerLink="/cases"
+                   [queryParams]="{ id: c.reportId }">
+                  Open
+                </a>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="glass-panel analytics-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="section-kicker">AI CLASSIFICATION</span>
+            <h2>Detected conditions</h2>
+          </div>
+        </div>
+
+        @if (counts().length === 0) {
+          <div class="empty-state">
+            <strong>No classification data</strong>
+            <p>Condition statistics will appear here.</p>
+          </div>
+        } @else {
+          <div class="conditions-list">
+            @for (c of counts(); track c.name) {
+              <div class="condition-item">
+                <div class="condition-heading">
+                  <span>{{ c.name }}</span>
+                  <strong>{{ c.count }}</strong>
+                </div>
+                <div class="progress-track">
+                  <div
+                    class="progress-fill"
+                    [class.normal-fill]="c.none"
+                    [style.width.%]="barWidth(c.count)">
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+    </section>
+
+  }
+
+  <!-- Reliability section -->
+  <section class="glass-panel reliability-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-kicker">MODEL PERFORMANCE</span>
+        <h2>Model reliability</h2>
+      </div>
+      <span class="coming-soon">COMING SOON</span>
+    </div>
+
+    <p>
+      The reliability diagram will display how closely predicted
+      probabilities match observed outcomes for each condition.
+    </p>
+  </section>
+
+  <footer class="dashboard-footer">
+    Chest X-ray Multimodal RAG System
+    <span>•</span>
+    AI-assisted radiology workspace
+  </footer>
+
+</main>

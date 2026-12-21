@@ -1,0 +1,59 @@
+<app-navbar />
+
+<main class="main">
+  <div class="head">
+    <h1>New Analysis</h1>
+    @if (result(); as r) {
+      <span class="rid">Report ID: {{ r.reportId }}</span>
+    }
+  </div>
+
+  @if (result(); as r) {
+    <p class="sub">Analysis complete. Review the results below.</p>
+    <app-analysis-results [result]="r" />
+    <div class="again">
+      <button type="button" class="btn outline" (click)="newAnalysis()">Analyze another X-ray</button>
+    </div>
+  } @else {
+    <p class="sub">Upload a chest X-ray. Results appear on this page once the analysis is finished.</p>
+
+    <div class="card">
+      @if (!file()) {
+        <div class="drop" [class.over]="dragging()"
+          (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0B7A75"
+            stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+          </svg>
+          <div class="drop-title">Drag and drop a chest X-ray here</div>
+          <div class="or">or</div>
+          <label class="btn outline" for="fileInput">Browse files</label>
+          <input id="fileInput" class="file-input" type="file"
+            accept="image/png,image/jpeg" (change)="onFileInput($event)" />
+        </div>
+      } @else {
+        <div class="selected">
+          <img class="thumb" [src]="previewUrl()" alt="Selected chest X-ray preview" />
+          <div class="file-info">
+            <strong>{{ file()!.name }}</strong>
+            <span>{{ (file()!.size / 1024).toFixed(0) }} KB</span>
+            @if (!loading()) {
+              <button type="button" class="link" (click)="removeFile()">Remove</button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="error" role="alert" aria-live="polite">{{ error() }}</div>
+
+      <div class="foot">
+        @if (loading()) {
+          <span class="loading"><span class="spinner"></span>Analyzing X-ray, please wait...</span>
+        }
+        <button type="button" class="btn" [disabled]="!file() || loading()" (click)="analyze()">
+          Analyze X-ray
+        </button>
+      </div>
+    </div>
+  }
+</main>

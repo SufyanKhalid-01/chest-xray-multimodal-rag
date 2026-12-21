@@ -1,0 +1,69 @@
+<app-navbar />
+
+<main class="main">
+  @if (opened(); as r) {
+    <button type="button" class="back" (click)="back()">&larr; Back to cases</button>
+    <div class="head">
+      <h1>Previous Cases</h1>
+      <span class="rid">Report ID: {{ r.reportId }}</span>
+    </div>
+    <p class="sub">Saved case. No need to analyze the X-ray again.</p>
+    <app-analysis-results [result]="r" />
+  } @else {
+    <h1>Previous Cases</h1>
+    <p class="sub">Search by report ID to review a saved case without analyzing it again.</p>
+
+    <div class="card">
+      <form class="search" (submit)="onSubmit($event)">
+        <label class="sr" for="q">Search by report ID</label>
+        <input id="q" type="text" placeholder="Search by report ID, e.g. RPT-0042"
+          [value]="query()" (input)="onInput($event)" />
+        <button type="submit" class="btn">Search</button>
+        @if (query()) {
+          <button type="button" class="btn outline" (click)="clear()">Clear</button>
+        }
+      </form>
+
+      @if (message()) {
+        <div class="msg" role="alert">{{ message() }}</div>
+      }
+
+      @if (loading()) {
+        <div class="empty">Loading cases...</div>
+      } @else if (cases().length === 0) {
+        <div class="empty">No cases found for "{{ query() }}".</div>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Date</th>
+              <th>Predicted conditions</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of cases(); track c.reportId) {
+              <tr>
+                <td class="id">{{ c.reportId }}</td>
+                <td>{{ c.date }}</td>
+                <td>
+                  @if (c.conditions.length === 0) {
+                    <span class="none">No target abnormality detected</span>
+                  } @else {
+                    @for (cond of c.conditions; track cond) {
+                      <span class="chip">{{ cond }}</span>
+                    }
+                  }
+                </td>
+                <td class="act">
+                  <button type="button" class="open" (click)="open(c.reportId)">Open</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+</main>

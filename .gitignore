@@ -1,0 +1,44 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# IDE and editor
+.idea/
+.vscode/
+
+# Logs and temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Generated uploads and temporary storage
+backend/storage/*
+!backend/storage/.gitkeep
+
+# Dataset and temporary training files
+datasets/
+data/raw/
+data/processed/
+test_images/

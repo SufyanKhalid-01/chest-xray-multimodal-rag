@@ -1,0 +1,42 @@
+.main { max-width: 1160px; margin: 0 auto; padding: 40px 40px 64px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; }
+h1 { font-size: 28px; margin: 0 0 6px; font-weight: 600; }
+.rid { color: var(--muted); font-size: 15px; }
+.sub { color: var(--muted); font-size: 15px; margin: 0 0 28px; }
+
+.card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0; }
+.search { display: flex; gap: 12px; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+.search input {
+  flex: 1; height: 44px; border: 1px solid #9AA8B4; border-radius: 8px;
+  padding: 0 14px; font: inherit; font-size: 15px;
+}
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sr { position: absolute; left: -9999px; }
+
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px;
+  background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+  font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+}
+.btn.outline { background: #fff; color: var(--accent); border: 1.5px solid var(--accent); }
+
+.msg { color: #B42318; font-size: 14px; padding: 12px 24px 0; }
+.empty { color: var(--muted); font-size: 15px; padding: 32px 24px; text-align: center; }
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; color: var(--muted); font-size: 13px; font-weight: 500; padding: 14px 24px; }
+td { padding: 16px 24px; border-top: 1px solid #E6EBEF; }
+.id { font-weight: 500; }
+.none { color: var(--muted); }
+.act { text-align: right; }
+.chip {
+  display: inline-block; font-size: 13px; padding: 4px 10px; border-radius: 99px;
+  background: #E3F1F0; color: #075652; margin-right: 6px;
+}
+.open { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 500; cursor: pointer; }
+.open:hover { text-decoration: underline; }
+
+.back {
+  background: none; border: 0; color: var(--accent); font: inherit; font-weight: 500;
+  cursor: pointer; padding: 0; margin-bottom: 16px;
+}
