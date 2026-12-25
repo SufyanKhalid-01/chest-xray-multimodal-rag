@@ -16,6 +16,10 @@ from ml.inference.gradcam_service import (
     generate_gradcam_for_top_prediction,
 )
 
+from ml.inference.uncertainty_service import (
+    estimate_uncertainty,
+)
+
 
 def image_to_base64(image: Image.Image) -> str:
     """
@@ -95,6 +99,14 @@ def analyze_xray(original_image: Image.Image):
     ]
 
     # ------------------------------------------
+    # Step 3b: Uncertainty (US-16, MC Dropout)
+    # ------------------------------------------
+
+    uncertainty_result = estimate_uncertainty(
+        lung_only_image
+    )
+
+    # ------------------------------------------
     # Step 4: Grad-CAM
     # ------------------------------------------
 
@@ -117,6 +129,8 @@ def analyze_xray(original_image: Image.Image):
             "probabilities": probabilities,
             "predicted_conditions": predicted_conditions,
         },
+
+        "uncertainty": uncertainty_result,
 
         "gradcam": {
             "condition": gradcam_result["condition"],
