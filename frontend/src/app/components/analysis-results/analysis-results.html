@@ -40,10 +40,33 @@
 
         @if (p.uncertainty !== undefined) {
           <span class="unc">
-            Uncertainty: {{ p.uncertainty.toFixed(2) }}
+            <span>Uncertainty &plusmn;{{ (p.uncertainty * 100).toFixed(1) }}%</span>
+            <span
+              class="ulvl"
+              [class.low]="p.uncertaintyLevel === 'Low'"
+              [class.moderate]="p.uncertaintyLevel === 'Moderate'"
+              [class.high]="p.uncertaintyLevel === 'High'"
+            >{{ p.uncertaintyLevel }}</span>
           </span>
         }
       </button>
+    }
+
+    @if (result().uncertainty; as u) {
+      <div class="unc-box">
+        <div class="unc-head">
+          <strong>Uncertainty estimate</strong>
+          <span
+            class="ulvl"
+            [class.low]="u.level === 'Low'"
+            [class.moderate]="u.level === 'Moderate'"
+            [class.high]="u.level === 'High'"
+          >{{ u.level }} &middot; &plusmn;{{ u.percentage }}%</span>
+        </div>
+        <p class="unc-note">
+          Estimated with {{ u.method }} ({{ u.passes }} runs). {{ u.note }}
+        </p>
+      </div>
     }
   </aside>
 
