@@ -5,6 +5,10 @@ export interface Prediction {
   condition: string;
   probability: number;
   uncertainty?: number;
+  // US-06 confidence: filled in after the backend's confidence reply arrives
+  decision?: string;
+  confidence?: number;
+  level?: string;
 }
 
 export interface SimilarCase {
@@ -16,6 +20,7 @@ export interface SimilarCase {
 
 export interface AnalysisResult {
   reportId: string;
+  caseId?: string;
   imageUrl: string;
   gradcamUrl: string | null;
  maskUrl?: string | null;
@@ -26,6 +31,24 @@ lungOnlyUrl?: string | null;
   findings: string | null;
   impression: string | null;
 }
+// ---------- Confidence API Models (US-06) ----------
+
+export interface ConfidenceApiItem {
+  condition: string;
+  prediction: string;
+  probability: number;
+  confidence: number;
+  confidence_percentage: number;
+  level: string;
+}
+
+export interface ConfidenceApiResponse {
+  case_id: string;
+  report_number: string;
+  model_version: string | null;
+  items: ConfidenceApiItem[];
+}
+
 // ---------- Dashboard UI Models ----------
 
 export interface DashboardStats {
