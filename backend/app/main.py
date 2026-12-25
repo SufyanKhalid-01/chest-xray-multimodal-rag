@@ -18,6 +18,7 @@ from app.database.connection import engine
 from app.routes.auth import router as auth_router
 from app.routes.dashboard import router as dashboard_router
 from app.routes.analysis import router as analysis_router
+from app.routes.confidence import router as confidence_router
 
 
 app = FastAPI(
@@ -42,6 +43,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(dashboard_router)
 app.include_router(analysis_router)
+app.include_router(confidence_router)
 
 
 @app.get("/")
