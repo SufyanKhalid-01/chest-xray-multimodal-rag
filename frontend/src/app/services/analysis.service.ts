@@ -7,6 +7,7 @@ import { AnalysisResult } from '../core/models';
 interface AnalysisApiResponse {
   success: boolean;
   message: string;
+  case_id: string;
   filename: string;
 
   predictions: {
@@ -54,6 +55,7 @@ export class AnalysisService {
 
           return {
             reportId: 'Pending',
+            caseId: response.case_id,
             imageUrl,
 
             gradcamUrl: response.gradcam.image_base64

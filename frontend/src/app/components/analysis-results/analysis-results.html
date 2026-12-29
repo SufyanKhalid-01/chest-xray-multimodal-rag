@@ -26,6 +26,18 @@
           <span class="fill" [style.width.%]="pct(p.probability)"></span>
         </span>
 
+        @if (p.level) {
+          <span class="conf">
+            <span>{{ p.decision }} &middot; {{ p.confidence }}% confident</span>
+            <span
+              class="lvl"
+              [class.high]="p.level === 'High'"
+              [class.moderate]="p.level === 'Moderate'"
+              [class.low]="p.level === 'Low'"
+            >{{ p.level }}</span>
+          </span>
+        }
+
         @if (p.uncertainty !== undefined) {
           <span class="unc">
             Uncertainty: {{ p.uncertainty.toFixed(2) }}

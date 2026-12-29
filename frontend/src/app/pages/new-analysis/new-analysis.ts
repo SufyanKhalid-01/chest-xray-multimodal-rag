@@ -2,6 +2,7 @@ import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { Navbar } from '../../layout/navbar/navbar';
 import { AnalysisResults } from '../../components/analysis-results/analysis-results';
 import { AnalysisService } from '../../services/analysis.service';
+import { ConfidenceService } from '../../services/confidence.service';
 import { AnalysisResult } from '../../core/models';
 
 const ALLOWED_TYPES = ['image/png', 'image/jpeg'];
@@ -14,6 +15,7 @@ const ALLOWED_TYPES = ['image/png', 'image/jpeg'];
 })
 export class NewAnalysis implements OnDestroy {
   private analysisService = inject(AnalysisService);
+  private confidenceService = inject(ConfidenceService);
 
   file = signal<File | null>(null);
   previewUrl = signal<string | null>(null);
@@ -62,6 +64,7 @@ export class NewAnalysis implements OnDestroy {
       next: (r) => {
         this.result.set(r);
         this.loading.set(false);
+        this.loadConfidence(r);
       },
       error: () => {
         this.error.set('Analysis failed. Please try again.');
@@ -77,6 +80,35 @@ export class NewAnalysis implements OnDestroy {
 
   ngOnDestroy() {
     this.clearPreview();
+  }
+
+  // US-06: once the bars are on screen, ask the backend for the confidence
+  // of each prediction and attach it to the matching condition.
+  private loadConfidence(r: AnalysisResult) {
+    if (!r.caseId) return;
+
+    this.confidenceService.getConfidence(r.caseId).subscribe({
+      next: (reply) => {
+        const predictions = r.predictions.map((p) => {
+          const item = reply.items.find((i) => i.condition === p.condition);
+          if (!item) return p;
+
+          return {
+            ...p,
+            decision: item.prediction,
+            confidence: item.confidence_percentage,
+            level: item.level,
+          };
+        });
+
+        // Only update if this result is still the one on screen.
+        if (this.result() === r) {
+          this.result.set({ ...r, predictions });
+        }
+      },
+      // If confidence cannot be loaded, the bars still show as before.
+      error: () => {},
+    });
   }
 
   private setFile(f: File) {
