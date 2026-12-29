@@ -15,6 +15,22 @@ interface AnalysisApiResponse {
     predicted_conditions: string[];
   };
 
+  // US-16: MC Dropout uncertainty sent by the backend
+  uncertainty?: {
+    score: number;
+    percentage: number;
+    level: string;
+    method: string;
+    passes: number;
+    note: string;
+    items: {
+      condition: string;
+      uncertainty: number;
+      uncertainty_percentage: number;
+      level: string;
+    }[];
+  };
+
   gradcam: {
     condition: string;
     class_index: number;
@@ -48,14 +64,24 @@ export class AnalysisService {
         map((response) => {
           const predictions = Object.entries(
             response.predictions.probabilities
-          ).map(([condition, probability]) => ({
-            condition,
-            probability: probability / 100,
-          }));
+          ).map(([condition, probability]) => {
+            // US-16: find this condition's uncertainty in the reply
+            const item = response.uncertainty?.items.find(
+              (i) => i.condition === condition
+            );
+
+            return {
+              condition,
+              probability: probability / 100,
+              uncertainty: item?.uncertainty,
+              uncertaintyLevel: item?.level,
+            };
+          });
 
           return {
             reportId: 'Pending',
             caseId: response.case_id,
+            uncertainty: response.uncertainty,
             imageUrl,
 
             gradcamUrl: response.gradcam.image_base64

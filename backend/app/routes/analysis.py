@@ -26,6 +26,9 @@ from app.models.user import User
 from app.models.case import Case
 from app.models.case_image import CaseImage
 from app.models.prediction import Prediction
+from app.models.uncertainty_result import UncertaintyResult
+
+from app.services.uncertainty_service import build_uncertainty_summary
 
 from ml.inference.analysis_service import analyze_xray
 
@@ -143,6 +146,13 @@ async def predict_xray(
 
         atelectasis_probability = (
             float(probabilities["Atelectasis"]) / 100
+        )
+
+        # US-16: turn the raw MC Dropout numbers into
+        # a score, a level and the "estimate only" note.
+
+        uncertainty = build_uncertainty_summary(
+            result["uncertainty"]
         )
 
         # ------------------------------------------
@@ -277,6 +287,18 @@ async def predict_xray(
         db.add(prediction)
 
         # ------------------------------------------
+        # Step 9b: Save uncertainty record (US-16)
+        # ------------------------------------------
+
+        uncertainty_record = UncertaintyResult(
+            case_id=case_uuid,
+            uncertainty_score=uncertainty["score"],
+            uncertainty_level=uncertainty["level"],
+        )
+
+        db.add(uncertainty_record)
+
+        # ------------------------------------------
         # Step 10: Commit all database records
         # ------------------------------------------
 
@@ -297,6 +319,8 @@ async def predict_xray(
             "filename": file.filename,
 
             "predictions": result["predictions"],
+
+            "uncertainty": uncertainty,
 
             "gradcam": result["gradcam"],
 

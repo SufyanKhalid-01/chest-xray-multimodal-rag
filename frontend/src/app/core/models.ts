@@ -5,6 +5,8 @@ export interface Prediction {
   condition: string;
   probability: number;
   uncertainty?: number;
+  // US-16 uncertainty level for this condition: Low, Moderate or High
+  uncertaintyLevel?: string;
   // US-06 confidence: filled in after the backend's confidence reply arrives
   decision?: string;
   confidence?: number;
@@ -18,9 +20,19 @@ export interface SimilarCase {
   reportExcerpt: string;
 }
 
+// US-16: the uncertainty of the whole case (its most uncertain condition)
+export interface UncertaintySummary {
+  percentage: number;
+  level: string;
+  method: string;
+  passes: number;
+  note: string;
+}
+
 export interface AnalysisResult {
   reportId: string;
   caseId?: string;
+  uncertainty?: UncertaintySummary;
   imageUrl: string;
   gradcamUrl: string | null;
  maskUrl?: string | null;
