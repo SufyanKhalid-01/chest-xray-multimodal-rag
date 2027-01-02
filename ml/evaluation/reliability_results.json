@@ -1,0 +1,19 @@
+{
+  "conditions": {
+    "Cardiomegaly": {
+      "bins": [],
+      "ece": null,
+      "samples": 0
+    },
+    "Pleural Effusion": {
+      "bins": [],
+      "ece": null,
+      "samples": 0
+    },
+    "Atelectasis": {
+      "bins": [],
+      "ece": null,
+      "samples": 0
+    }
+  }
+}
