@@ -38,6 +38,14 @@ export class Dashboard implements OnInit {
   loading = signal(true);
 
   error = signal('');
+    reliability = signal<any>(null);
+  selectedCondition = signal<string>('Cardiomegaly');
+
+  currentReliability = computed(() => {
+    const r = this.reliability();
+    const c = this.selectedCondition();
+    return r?.conditions?.[c] ?? null;
+  });
 
   maxCount = computed(() =>
     Math.max(1, ...this.counts().map((c) => c.count))
@@ -45,6 +53,7 @@ export class Dashboard implements OnInit {
 
   ngOnInit() {
     this.loadDashboard();
+    this.loadReliability();
   }
 
   loadDashboard() {
@@ -102,5 +111,15 @@ export class Dashboard implements OnInit {
 
   barWidth(count: number): number {
     return (count / this.maxCount()) * 100;
+  }
+    loadReliability() {
+    this.dashboardService.getReliability().subscribe({
+      next: (res) => this.reliability.set(res),
+      error: (err) => console.error('Reliability API error:', err),
+    });
+  }
+
+  selectCondition(name: string) {
+    this.selectedCondition.set(name);
   }
 }

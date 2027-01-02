@@ -17,4 +17,7 @@ export class DashboardService {
       `${this.API_URL}/`
     );
   }
+    getReliability(): Observable<any> {
+    return this.http.get<any>('http://127.0.0.1:8000/api/evaluation/reliability');
+  }
 }

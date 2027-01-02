@@ -20,6 +20,7 @@ from app.routes.dashboard import router as dashboard_router
 from app.routes.analysis import router as analysis_router
 from app.routes.confidence import router as confidence_router
 from app.routes.uncertainty import router as uncertainty_router
+from app.routes.evaluation import router as evaluation_router
 
 
 app = FastAPI(
@@ -46,6 +47,7 @@ app.include_router(dashboard_router)
 app.include_router(analysis_router)
 app.include_router(confidence_router)
 app.include_router(uncertainty_router)
+app.include_router(evaluation_router)
 
 
 @app.get("/")

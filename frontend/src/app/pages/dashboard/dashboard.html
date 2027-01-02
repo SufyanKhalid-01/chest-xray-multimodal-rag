@@ -255,20 +255,44 @@
 
   }
 
-  <!-- Reliability section -->
+    <!-- Reliability section -->
   <section class="glass-panel reliability-panel">
     <div class="panel-heading">
       <div>
-        <span class="section-kicker">MODEL PERFORMANCE</span>
+        <span class="section-kicker">MODEL PERFORMANCE (OFFLINE EVALUATION)</span>
         <h2>Model reliability</h2>
       </div>
-      <span class="coming-soon">COMING SOON</span>
+      <div style="display:flex; gap:8px;">
+        @for (cond of ['Cardiomegaly', 'Pleural Effusion', 'Atelectasis']; track cond) {
+          <button type="button" (click)="selectCondition(cond)"
+                  [style.opacity]="selectedCondition() === cond ? 1 : 0.5">
+            {{ cond }}
+          </button>
+        }
+      </div>
     </div>
 
-    <p>
-      The reliability diagram will display how closely predicted
-      probabilities match observed outcomes for each condition.
-    </p>
+    <p>Compares predicted confidence with observed accuracy on held-out test data (separate from live cases).</p>
+
+    @if (currentReliability(); as rel) {
+      <div style="margin-top:12px;">
+        <strong>Samples:</strong> {{ rel.samples }} | <strong>ECE:</strong> {{ rel.ece }}
+      </div>
+      <div style="display:flex; align-items:flex-end; gap:8px; height:160px; margin-top:16px;">
+        @for (b of rel.bins; track b.bin_start) {
+          <div style="flex:1; text-align:center;">
+            <div style="display:flex; align-items:flex-end; justify-content:center; gap:2px; height:120px;">
+              <div style="width:45%; background:#38bdf8;" [style.height.%]="(b.mean_confidence ?? 0) * 100"></div>
+              <div style="width:45%; background:#34d399;" [style.height.%]="(b.observed_accuracy ?? 0) * 100"></div>
+            </div>
+            <small>{{ b.bin_start }}–{{ b.bin_end }}</small>
+          </div>
+        }
+      </div>
+      <small style="display:block; margin-top:8px;">Blue = confidence | Green = accuracy</small>
+    } @else {
+      <p>No reliability evaluation data available yet.</p>
+    }
   </section>
 
   <footer class="dashboard-footer">
